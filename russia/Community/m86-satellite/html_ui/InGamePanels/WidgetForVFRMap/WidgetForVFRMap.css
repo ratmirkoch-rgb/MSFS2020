@@ -1,0 +1,16 @@
+#WidgetVFRMap, #WidgetVFRMap .ingameUiContent, #WidgetVFRMap .ingameUiWrapper,
+#WidgetVFRMapWrap {display:flex !important;flex-direction:column;flex:1 1 auto !important;
+width:100% !important;height:100% !important;min-height:0;min-width:0;overflow:hidden}
+#WidgetVFRMapWrap {position:relative;background:#112536;color:white;font:14px Arial,sans-serif}
+#tiles,#tiles img,#plane,#info,#credit,#warning,#tools {position:absolute}
+#tiles {top:0;left:0;width:100%;height:100%;overflow:hidden}
+#tiles img {width:256px;height:256px;max-width:none}
+#plane {display:none;top:50%;left:50%;margin:-20px;width:40px;height:40px}
+#tools {top:44px;right:9px}
+#tools button {display:block;background:#0a2439;color:white;font:24px Arial;border:1px solid #799aaf;
+width:38px;height:38px;margin-bottom:5px;cursor:pointer}
+#tools button:hover {background:#146174}
+#info,#credit,#warning {background:rgba(6,23,36,.91);padding:6px 9px}
+#credit {bottom:0;right:0;font-size:11px}
+#info {top:6px;left:6px}
+#warning {bottom:42px;left:6px;color:#ffdd56;display:none}

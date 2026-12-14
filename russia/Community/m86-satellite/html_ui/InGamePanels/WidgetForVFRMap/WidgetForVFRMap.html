@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="/SCSS/common.css" />
+    <link rel="stylesheet" href="WidgetForVFRMap.css" />
+
+    <script type="text/javascript" src="/JS/coherent.js"></script>
+    <script type="text/javascript" src="/JS/common.js"></script>
+    <script type="text/javascript" src="/JS/dataStorage.js"></script>
+    <script type="text/javascript" src="/JS/buttons.js"></script>
+    <script type="text/javascript" src="/JS/Services/ToolBarPanels.js"></script>
+    <script type="text/javascript" src="/Pages/VCockpit/Instruments/Shared/BaseInstrument.js"></script>
+
+    <link rel="import" href="/templates/NewPushButton/NewPushButton.html" />
+    <link rel="import" href="/templates/ToggleButton/toggleButton.html" />
+    <link rel="import" href="/templates/tabMenu/tabMenu.html" />
+    <link rel="import" href="/templates/ingameUi/ingameUi.html" />
+    <link rel="import" href="/templates/ingameUiHeader/ingameUiHeader.html" />
+    <link rel="import" href="/templates/NewListButton/NewListButton.html" />
+
+    <script type="text/javascript" src="/JS/debug.js"></script>
+    <script src="/JS/simvar.js"></script>
+    <script src="WidgetForVFRMap.js"></script>
+</head>
+
+<body class="border-box">
+    <widget-vfrmap>
+        <ingame-ui id="WidgetVFRMap" panel-id="PANEL_VFRMAP_PLUGIN_PANEL" title="" class="ingameUiFrame panelInvisible" content-fit="true" min-width="160" min-height="90">
+            <div id="WidgetVFRMapWrap">
+                <div id="tiles"></div>
+                <div id="plane"><svg viewBox="0 0 40 40" width="40" height="40"><path fill="#ffdd56" stroke="#101c29" stroke-width="1.6" d="M20 1Q23 3 23 14L38 23V27L23 22L22 32L27 36V39L20 37L13 39V36L18 32L17 22L2 27V23L17 14Q17 3 20 1Z"/></svg></div>
+                <div id="info">M86 · Ожидание координат</div>
+                <div id="tools">
+                    <button id="plus">+</button><button id="minus">−</button>
+                    <button id="retry">↻</button>
+                </div>
+                <div id="warning"></div>
+                <div id="credit">World Imagery © Esri, Vantor, Earthstar Geographics and the GIS User Community</div>
+            </div>
+            <section id="MainDisplay" style="display:none"></section>
+            <section id="Footer" style="display:none"></section>
+        </ingame-ui>
+    </widget-vfrmap>
+</body>
+</html>

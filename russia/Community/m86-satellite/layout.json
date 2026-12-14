@@ -1,0 +1,39 @@
+{
+  "content": [
+    {
+      "path": "InGamePanels/ui-widget-for-vfrmap.spb",
+      "size": 703,
+      "date": 134417328929207598
+    },
+    {
+      "path": "LICENSE.txt",
+      "size": 1074,
+      "date": 134417328929191200
+    },
+    {
+      "path": "html_ui/InGamePanels/WidgetForVFRMap/WidgetForVFRMap.css",
+      "size": 1041,
+      "date": 134417328929847571
+    },
+    {
+      "path": "html_ui/InGamePanels/WidgetForVFRMap/WidgetForVFRMap.html",
+      "size": 2419,
+      "date": 134417328929766408
+    },
+    {
+      "path": "html_ui/InGamePanels/WidgetForVFRMap/WidgetForVFRMap.js",
+      "size": 5180,
+      "date": 134417334111273463
+    },
+    {
+      "path": "html_ui/Textures/Menu/toolbar/ICON_TOOLBAR_WIDGET_VFRMAP.svg",
+      "size": 271,
+      "date": 134417328929316580
+    },
+    {
+      "path": "html_ui/icons/toolbar/ICON_TOOLBAR_WIDGET_VFRMAP.svg",
+      "size": 271,
+      "date": 134417328929327593
+    }
+  ]
+}

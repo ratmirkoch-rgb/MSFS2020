@@ -1,0 +1,396 @@
+{
+  "aircraft": [
+    [
+      "Cessna 208B Grand Caravan EX · 2109.2",
+      "Турбовинтовые",
+      "ZIP",
+      "https://github.com/SheepCreativeSoftware/msfs2020-C208-Improvment-Mod/releases/download/v2109.2/msfs2020-C208-Improvment-Mod.v2109.2.zip",
+      "№ 1 в загрузчике. От 1.18.11. Доработка штатного Caravan. С неё удобно начать полёты над Россией."
+    ],
+    [
+      "Working Title Citation CJ4 · 0.12.7",
+      "Бизнес-джеты",
+      "ZIP",
+      "https://github.com/Working-Title-MSFS-Mods/fspackages/releases/download/cj4-v0.12.7/workingtitle-cj4-v0.12.7.zip",
+      "№ 2 в загрузчике. От 1.14.5. Доработка штатного CJ4. Изменены авионика и логика систем."
+    ],
+    [
+      "Salty 747-8 · 0.4.0",
+      "Лайнеры",
+      "ZIP",
+      "https://github.com/saltysimulations/salty-747/releases/download/v0.4.0/salty-747.zip",
+      "№ 3 в загрузчике. От 1.10.6. Доработка штатного Boeing 747-8i. Расширенное управление маршрутом."
+    ],
+    [
+      "JMB VL-3 Rotax 915 · 0.42",
+      "Лёгкие",
+      "ZIP",
+      "https://github.com/ronalove/fs2020-vl3-rotax915/releases/download/v0.42/community-vl3rotax915.zip",
+      "№ 4 в загрузчике. От 1.8.2. Вариант VL-3 с двигателем Rotax 915. Версия в манифесте 0.1.32."
+    ],
+    [
+      "FlyByWire A32NX · 0.7.0",
+      "Лайнеры",
+      "ZIP",
+      "https://github.com/flybywiresim/aircraft/releases/download/v0.7.0/A32NX-stable.zip",
+      "№ 5 в загрузчике. От 1.9.5. Нужны базовые пакеты A320neo. Настрой тягу в EFB. В манифесте 0.7.0-rc3."
+    ],
+    [
+      "Daher TBM 930 Improvement · 0.6.1",
+      "Турбовинтовые",
+      "ZIP",
+      "https://github.com/mixMugz/msfs_tbm930_project/releases/download/v0.6.1/aircraft-tbm930-improvement-0.6.1.zip",
+      "№ 6 в загрузчике. От 1.19.8. Доработка штатного TBM с анимациями дверей. Для осмотра начни с этой модели."
+    ],
+    [
+      "Air Creation 582SL v0.4.1",
+      "Лёгкие",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/air-creation-582sl-v0-4-1/",
+      "24 Apr, 2021. Сверхлёгкий мотодельтаплан. Часть приборов упрощена."
+    ],
+    [
+      "Aeronca C-3 Master",
+      "Лёгкие",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/aeronca-c-3-master-aircraft/",
+      "29 Sep, 2020. Двухместный ретросамолёт с рабочей панелью."
+    ],
+    [
+      "Super Ménestrel HN-434",
+      "Лёгкие",
+      "Архив",
+      "https://flightsim.to/file/17900/super-menestrel-hn-434-n-1-f-pyxe",
+      "Небольшой одноместный самолёт French VFR. Уточни версию файла."
+    ],
+    [
+      "EA-7 Edgley Optica v1.1",
+      "Лёгкие",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/ea-7-edgley-optica-v1-1/",
+      "17 Apr, 2021. Большое остекление для обзора земли. Ищи именно бесплатное издание Jonx."
+    ],
+    [
+      "Cessna 172 Tail Dragger v1.0",
+      "Лёгкие",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/cessna-172-tail-dragger-v1-0/",
+      "20 Apr, 2021. Вариант штатной C172 G1000 с хвостовым колесом."
+    ],
+    [
+      "Cessna 172 Bush Kit v1.0.0",
+      "Лёгкие",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/cessna-172-bush-kit-v1-0-0/",
+      "11 Apr, 2021. Вариант C172 G1000 для коротких площадок. Проверь отдельно от Tail Dragger."
+    ],
+    [
+      "Robin DR400-140B Dauphin",
+      "Лёгкие",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/dr400-140b-dauphin-aircraft/",
+      "28 Aug, 2020. Вариант штатного Robin с более мощным двигателем."
+    ],
+    [
+      "Savage Grravel",
+      "Лёгкие",
+      "Архив",
+      "https://flightsim.to/file/5061/savage-grravel-monster-truck-in-the-skies",
+      "GotGravel. Для коротких полос. Ищи архивную сборку 2021 года."
+    ],
+    [
+      "Savage Obstruction",
+      "Лёгкие",
+      "Архив",
+      "https://flightsim.to/file/11535/savage-obstruction-bigger-is-better",
+      "Экспериментальная версия Savage с большими колёсами."
+    ],
+    [
+      "Vertigo Turbo Prop Racer 1.0",
+      "Лёгкие",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/vertigo-turbo-prop-racer-v1-0-0/",
+      "21 Apr, 2021. Гоночный турбовинтовой вариант VL-3. Не ставь вместе с другим модом VL-3 для первого запуска."
+    ],
+    [
+      "Як-52 Alpha 0.5.0",
+      "Лёгкие",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/yak-52-alpha-v0-5-0/",
+      "13 Jul, 2021. Бесплатная альфа учебного самолёта. Возможны недоработки приборов."
+    ],
+    [
+      "Van’s RV-7 v1.0",
+      "Лёгкие",
+      "Позже",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/vans-rv-7-v1-0/",
+      "10 Nov, 2021. Лёгкий спортивный двухместный самолёт."
+    ],
+    [
+      "Ryan Navion v1.0",
+      "Лёгкие",
+      "Позже",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/ryan-navion-v1-0/",
+      "11 Nov, 2021. Поршневой туристический самолёт Hangar Studios 713."
+    ],
+    [
+      "Grumman G-164B Ag Cat 1.0",
+      "Лёгкие",
+      "Позже",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/grumman-g164-b-wip-v1-0/",
+      "29 Oct, 2021. Сельскохозяйственный биплан. Незавершённая модель."
+    ],
+    [
+      "FK9 Mark 4",
+      "Лёгкие",
+      "Позже",
+      "https://flightsim.to/file/24138/fk9-mark-4",
+      "Сверхлёгкий самолёт Deejing. Для более поздних версий."
+    ],
+    [
+      "Whittaker MW6",
+      "Лёгкие",
+      "Позже",
+      "https://flightsim.to/file/24615/whittaker-mw6",
+      "Сверхлёгкий самолёт с открытой кабиной. Для более поздней версии."
+    ],
+    [
+      "de Havilland Gipsy Moth 60G Amphibian",
+      "Ретро",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/golden-age-simulations-dehavilland-gipsy-moth-60-g-amphibian-v1-0/",
+      "19 Jul, 2021. Поплавковый биплан. Конверсия Golden Age Simulations."
+    ],
+    [
+      "Curtiss J-1 Robin",
+      "Ретро",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/curtiss-j1-robin-working-gauges-v1-0/",
+      "27 Jun, 2021. Ретро с рабочими приборами. Конверсия Golden Age Simulations."
+    ],
+    [
+      "WACO ATO Taperwing",
+      "Ретро",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/waco-ato-taperwing-v1-0/",
+      "22 Feb, 2021. Двухместный биплан. Перенос из FSX."
+    ],
+    [
+      "Поликарпов У-2",
+      "Ретро",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/polikarpov-u2-aircraft/",
+      "10 Nov, 2020. Старый порт из FSX. Проверь анимации и звуки."
+    ],
+    [
+      "Grumman Goose G21A Redux II",
+      "Ретро",
+      "Архив",
+      "https://msfsaddons.com/2021/04/24/revisiting-the-freeware-grumman-goose-g21a-redux-ii/",
+      "Амфибия для побережья и озёр. Обзор от апреля 2021."
+    ],
+    [
+      "Douglas DC-3 v0.1",
+      "Ретро",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/douglas-dc3-working-cockpit-v0-1/",
+      "20 May, 2021. Упрощённая конверсия с заменённой кабиной."
+    ],
+    [
+      "Douglas C-47 Skytrain",
+      "Ретро",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/douglas-c-47-skytrain-aircraft/",
+      "1 Sep, 2020. Ранний вариант транспортного самолёта. Проверь кабину."
+    ],
+    [
+      "Fokker D.21 conversion v2.0",
+      "Ретро",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/fokker-d-21-conversion-v2-0/",
+      "18 Nov, 2020. Бета-конверсия FSX."
+    ],
+    [
+      "Сикорский С-16",
+      "Ретро",
+      "Позже",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/sikorsky-s16-v1-0/",
+      "22 Oct, 2021. Исторический биплан."
+    ],
+    [
+      "Sopwith Triplane v0.01",
+      "Ретро",
+      "Позже",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/sopwith-triplane-v0-01/",
+      "21 Oct, 2021. Ранний прототип триплана."
+    ],
+    [
+      "Royal Aircraft Factory SE 5 v0.01",
+      "Ретро",
+      "Позже",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/royal-aircraft-factory-se-5-v0-01/",
+      "19 Oct, 2021. Пробная модель биплана."
+    ],
+    [
+      "Lockheed SR-71 Blackbird v1.0",
+      "Реактивные",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/lockheed-sr-71-blackbird-v1-0/",
+      "11 Oct, 2021. Высотный самолёт. Проверь работу приборов."
+    ],
+    [
+      "Dassault Rafale M v1.0",
+      "Реактивные",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/dassault-rafale-m-v1-0/",
+      "15 Jul, 2021. Ранняя бесплатная модель. Проверь индикацию."
+    ],
+    [
+      "Dassault/Dornier Alpha Jet 0.3",
+      "Реактивные",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/dassault-dornier-alpha-jet-dev-version-0-3-v0-3/",
+      "8 Feb, 2021. Учебный самолёт. Версия для разработки."
+    ],
+    [
+      "Discus-2c Standard",
+      "Планеры",
+      "Позже",
+      "https://www.got-friends.com/collections/freeware/products/discus-2c-standard",
+      "Запуск планеров зависит от версии и внешних утилит. На 1.19 пропусти."
+    ],
+    [
+      "Rolladen-Schneider LS4",
+      "Планеры",
+      "Позже",
+      "https://flightsim.to/file/27986/rolladen-schneider-ls4",
+      "Запуск планеров зависит от версии и внешних утилит. На 1.19 пропусти."
+    ],
+    [
+      "Schleicher K7",
+      "Планеры",
+      "Позже",
+      "https://flightsim.to/file/34815/schleicher-k7-glider",
+      "Запуск планеров зависит от версии и внешних утилит. На 1.19 пропусти."
+    ],
+    [
+      "Bombardier Dash 8 Q400 1.2.5",
+      "Региональные",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/bombardier-dash8-q400working-cockpitwip-v1-2-5/",
+      "4 Apr, 2021. Незавершённая модель Q400 с адаптированной кабиной."
+    ],
+    [
+      "ATR 72-600 v0.1",
+      "Региональные",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/atr-72-600-working-cockpit-v0-1/",
+      "25 Mar, 2021. Модель Virtualcol с кабиной CJ4."
+    ],
+    [
+      "Bombardier CRJ-700 v1.0",
+      "Региональные",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/working-cockpit-crj-700-canadian-mods-v1-0/",
+      "1 Nov, 2020. Незавершённый порт Canadian Mods."
+    ],
+    [
+      "Антонов Ан-12",
+      "Региональные",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/antonov-an-12-aircraft/",
+      "18 Oct, 2020. Ранняя модель Flight Sim Squadron. Детализация кабины под вопросом."
+    ],
+    [
+      "PMP Airbus A321-200",
+      "Лайнеры",
+      "Исходники",
+      "https://github.com/Project-Mega-Pack/amp-aircraft-a321/tree/0.2.4/AMP_A321",
+      "Минимум 1.17.10. В исходниках есть расхождения размеров с layout.json. Ищи готовый пакет AMP_A321."
+    ],
+    [
+      "PMP Airbus A330-300",
+      "Лайнеры",
+      "Исходники",
+      "https://github.com/Project-Mega-Pack/amp-aircraft-a330-300/tree/0.2.2/A330Version0.2.2/PMP_A330_300",
+      "Минимум 1.18.14. В исходниках есть расхождения размеров с layout.json. Ищи готовый пакет A330Version0.2.2/PMP_A330_300."
+    ],
+    [
+      "Headwind A330-900neo",
+      "Лайнеры",
+      "Архив",
+      "https://msfsaddons.com/2021/10/05/a-new-freeware-airbus-a330-is-now-available-for-msfs/",
+      "Обзор от октября 2021. Нужна архивная версия, совместимая с установленным A32NX."
+    ],
+    [
+      "Concorde FS2020 Conversion",
+      "Лайнеры",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/concorde-fs2020-conversion/",
+      "18 Feb, 2021. Ранняя конверсия сверхзвукового лайнера. Системы упрощены."
+    ],
+    [
+      "Boeing 747-100 / 747-200",
+      "Лайнеры",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-cockpits/working-cockpit-747-100-and-747-200/",
+      "18 Jan, 2021. Один пакет Project Better Pack с кабиной 747-8i."
+    ],
+    [
+      "Airbus A380 v1.0",
+      "Лайнеры",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/a380-with-a-working-cockpit-v1-0/",
+      "8 Feb, 2021. Упрощённая модель Jacob и barleybobs от 2021 года."
+    ],
+    [
+      "Антонов Ан-225 «Мрия» 0.51",
+      "Лайнеры",
+      "Архив",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-aircraft/antonov-an-225-mrija-v0-51/",
+      "22 May, 2021. Бесплатная ранняя модель DerAnakonda. Кабина и системы упрощены."
+    ]
+  ],
+  "scenery": [
+    [
+      "Москва · Landmarks of Moscow 1",
+      "TigerCat, 0.3. Центр, дом на Мосфильмовской, ЖК «Воробьёвы горы» и вход в парк Горького.",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-scenery/landmarks-of-moscow-part-1-v0-3/"
+    ],
+    [
+      "Москва · Landmarks of Moscow 2",
+      "TigerCat, 0.1. Комсомольская площадь и высотки в нескольких округах. Альфа.",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-scenery/landmarks-of-moscow-part-2-v0-1/"
+    ],
+    [
+      "Москва · Белорусский вокзал",
+      "Отдельная модель 0.1. Проверь, нет ли дубликата в уже установленных сценах.",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-scenery/moscow-belorussky-railway-station-v0-1/"
+    ],
+    [
+      "Санкт-Петербург · Пулково",
+      "ULLI 1.0 от Alex Mirtoff. Есть известные ограничения наземного обслуживания.",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-airports/ulli-pulkovo-international-airport-st-petersburg-v1-0/"
+    ],
+    [
+      "Кронштадт · Бычье поле",
+      "Релиз 0.1.6 для SU5. Скачай RAR из Assets и распакуй egoroffse-kronshtadt.",
+      "https://github.com/egoroffse/kronshtadt/releases/tag/v0.1.6"
+    ],
+    [
+      "Ленобласть · Гостилицы",
+      "ULSG 0.1.3. Уточнены полосы и рулёжные дорожки, без авторских зданий.",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-airports/ulsg-ugoo-gostilitsy-airfield-v0-1-3/"
+    ],
+    [
+      "Казань · UWKD",
+      "Аэропорт Казани 1.0 от Nassef, сентябрь 2021 года.",
+      "https://www.allflightmods.com/microsoft-flight-simulator-2020/msfs2020-airports/kazan-international-airport-uwkd-v1-0/"
+    ],
+    [
+      "Чукотка · Бухта Провидения",
+      "UHMD 0.1.1b. № 7 в загрузчике, минимум 1.19.9. Архив проверен.",
+      "https://github.com/egoroffse/provideniya-bay/releases/download/v0.1.1b/egoroffse-uhmd.v0.1.1beta.zip"
+    ]
+  ]
+}

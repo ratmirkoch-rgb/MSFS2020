@@ -1,0 +1,76 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M86 • Россия с воздуха</title>
+<link rel="stylesheet" href="Community/m86-satellite/html_ui/InGamePanels/WidgetForVFRMap/WidgetForVFRMap.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1823;color:#f6fafb;font:16px/1.55 'Segoe UI',sans-serif}main{max-width:1120px;padding:26px;margin:auto}
+a{color:#7ee9d3;text-underline-offset:4px}h1{font-size:clamp(34px,6vw,64px);letter-spacing:-.05em;line-height:1.04;margin:17px 0}
+p,li{color:#c6d6de}b,strong{color:white}header{border-top:3px solid #7ee9d3;padding-top:16px}
+small,.meta{font-weight:bold;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:#7ee9d3}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+select,input,button,.link{background:#183447;border:1px solid #446477;border-radius:6px;color:white;font:inherit;padding:9px 13px;max-width:100%}
+button,select{cursor:pointer}button:hover,.link:hover{border-color:#7ee9d3}nav .link{color:#7ee9d3;text-decoration:none}
+section{padding:18px 0;border-top:1px solid #2b4353}h2{font-size:28px;letter-spacing:-.03em;margin:4px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(294px,100%),1fr));gap:12px}
+article{background:#112838;border-radius:10px;padding:18px;display:flex;flex-direction:column}article h3{margin:6px 0}article p{font-size:15px;margin-top:3px;flex:1}
+article a{font-weight:600}.later small{color:#f4c783}#map{height:400px;max-height:68vh;overflow:hidden;border-radius:9px}
+#count{align-self:center}#WidgetVFRMapWrap *{box-sizing:content-box}#WidgetVFRMapWrap button{box-sizing:border-box}details{margin:15px 0}
+summary{cursor:pointer;color:#7ee9d3}code{color:#ffdc91}li{margin:7px 0}
+</style><main><header><small>MSFS 2020　/　1.19　 •　 M86　/　GTX 1070</small>
+<h1>Россия с воздуха</h1>
+<p>Начни с карты. Затем добавь один самолёт и проверь полёт. Все дополнения в подборке бесплатные. Для модификаций штатных самолётов нужны соответствующие базовые модели.</p>
+<nav><a class="link" href="#sat">Снимки</a><a class="link" href="#cities">Города</a><a class="link" href="#air">Самолёты</a><a class="link" href="#view">Осмотр и ReShade</a></nav></header>
+<section id="sat"><h2>Спутниковая карта в полёте</h2>
+<ol><li>Закрой MSFS. Скопируй папку <b>m86-satellite</b> из Community в архиве в свою папку Community. Файл <code>manifest.json</code> должен лежать сразу внутри m86-satellite.</li>
+<li>В полёте подведи мышь к верхнему краю экрана. Нажми на глобус <b>Widget For VFRMap</b>. Если значка нет, проверь список панелей под шестерёнкой. Оригинальный Widget For VFRMap одновременно ставить нельзя.</li>
+<li>Снимки Esri подгружаются по мере движения самолёта при открытой панели. Нужен интернет. Масштаб меняют + и −. Кнопка ↻ повторяет загрузку. Возраст снимков зависит от района.</li></ol>
+<p><b>Чтобы менялась земля под самолётом</b>, открой Options → General → Data. Включи Online Functionality и Bing Data World Graphics, при наличии покрытия также Photogrammetry. Нажми Apply &amp; Save. Без доступа к онлайн-службам MSFS эти функции могут быть недоступны. Панель показывает собственную карту и не заменяет текстуры мира. <a href="https://flightsimulator.zendesk.com/hc/en-us/articles/4755172779548-How-to-fix-poor-photogrammetry">Инструкция Microsoft</a></p>
+<details id="demo"><summary>Проверить загрузку снимков в браузере</summary>
+<p>Это проверка интернета на выбранной точке. Координаты самолёта доступны только внутри MSFS. Esri получает запросы снимков для видимого участка карты.</p>
+<nav><select id="place"><option value="55.748,37.538">Москва-Сити</option><option value="59.94,30.31">Петербург</option><option value="55.798,49.106">Казань</option><option value="43.58,39.72">Сочи</option><option value="51.865,104.86">Байкал</option><option value="43.11,131.89">Владивосток</option></select></nav>
+<div id="map">{{MAP}}</div></details></section>
+<section id="cities"><h2>Здания и аэродромы</h2>
+<p>Для жилых высоток начни с двух частей Landmarks of Moscow. Сцены добавляют выбранные объекты. Полного покрытия всех домов страны здесь нет. Ссылки ведут на страницы публикаций, кроме прямого ZIP для Чукотки. Проверяй состав архивов и зависимости. Не запускай сторонние загрузчики с файловых обменников.</p>
+<div id="scenes" class="cards"></div>
+<h3>Маршруты для симулятора</h3><p>Карта мира → Load/Save → Load. Выбери файл .PLN из Routes. Маршруты не добавляют здания и подходят только для игры.</p>
+<nav>{{ROUTES}}</nav></section>
+<section id="air"><h2>Ангар • 50 вариантов</h2>
+<p>Запусти <b>M86-Mods.exe</b> в распакованной папке. Введи полную версию или нажми Enter, если знаешь только 1.19. Введи <b>1</b> для Caravan или <b>0</b> для всех подходящих ZIP. Скопируй выбранные подпапки из <b>Ready</b> в Community. Кнопки ZIP позволяют скачать те же файлы вручную.</p>
+<p>У шести авиационных ZIP проверены манифесты и размеры файлов. Остальные 44 позиции — ссылки для ручного подбора. «Архив» обозначает публикацию того времени, доступность старого файла может измениться. «Позже» пропусти на 1.19. Запуск в MSFS не проверен.</p>
+<nav><input id="q" placeholder="Поиск по названию" aria-label="Поиск"><select id="filter"><option value="base">Без поздних версий</option><option value="ZIP">Загрузчик</option><option value="all">Все 50</option><option value="Позже">Позже 1.19</option><option value="Архив">Архивные публикации</option><option value="Исходники">Исходники</option></select><span id="count"></span></nav>
+<div class="cards" id="fleet"></div></section>
+<section id="view"><h2>Осмотр самолёта и салона</h2>
+<p>На стоянке включи стояночный тормоз. В меню Camera → Showcase выбери Drone. В профиле M86 из репозитория переключатель — Ctrl + Y. Уменьши скорость через F5, опустись клавишей F до уровня глаз. Подлети к двери, затем медленно перемещайся внутрь.</p>
+<p><b>С профилем M86</b> держи Ctrl + Alt и нажимай I / K / J / L. Для поворота используй Shift с этими же клавишами. R / F меняют высоту, F5 / F6 — скорость. Без профиля попробуй стандартные W / S / A / D и R / F.</p>
+<p>Это свободная камера. Персонажа и физической ходьбы в 1.19 нет. Если автор не сделал интерьер или загрузил его только для вида из кабины, снаружи салон может быть пустым.</p>
+<h2>ReShade • GTX 1070</h2><p>Скачай обычную версию <a href="https://reshade.me/">ReShade</a>, выбери FlightSimulator.exe и DirectX 10/11/12. Добавь SweetFX by CeeJay.dk с LumaSharpen и Vibrance. В игре нажми Home и выбери <b>M86-1070-SDR.ini</b> из распакованного архива. Подробнее в README.md.</p>
+<p>Стартовая точка для 1080p SDR — TAA, масштаб 100, Terrain и Objects LOD по 100. Если над городом есть рывки, попробуй LOD 80 и облака High. Сравни один маршрут с эффектами и без. Замеров FPS на твоём ПК нет.</p></section>
+</main><script src="Community/m86-satellite/html_ui/InGamePanels/WidgetForVFRMap/WidgetForVFRMap.js"></script>
+<script>
+const data={{DATA}};
+const byId=id=>document.getElementById(id);
+function card(where,name,label,note,url,cta,later){
+ const box=document.createElement('article');
+ if(later)box.className='later';
+ for(const [tag,val] of [['small',label],['h3',name],['p',note],['a',cta]]){
+ const el=document.createElement(tag);el.textContent=val;
+ if(tag==='a'){el.href=url;el.target='_blank';el.rel='noopener noreferrer'}
+ box.append(el)}
+ byId(where).append(box)
+}
+function render(){
+ const status=byId('filter').value;
+ const q=byId('q').value.trim().toLowerCase();
+ byId('fleet').innerHTML='';
+ for(const [name,type,s,url,note] of data.aircraft){
+ if(status!=='all' && (status==='base'?s==='Позже':s!==status)) continue;
+ if(!(name+' '+type+' '+note).toLowerCase().includes(q))continue;
+ card('fleet',name,type+' • '+s,note,url,s==='ZIP'?'Скачать ZIP ↓':'Открыть источник ↗',s==='Позже')
+ }
+ byId('count').textContent=byId('fleet').children.length+' из 50'
+}
+for(const [name,note,url] of data.scenery)card('scenes',name,'Россия',note,url,url.endsWith('.zip')?'Скачать ZIP ↓':'Открыть источник ↗');
+byId('filter').onchange=render;byId('q').oninput=render;render();
+const show=satellite(byId('map'),()=>{const [lat,lon]=byId('place').value.split(',').map(Number);return {lat,lon,label:'Демо',heading:25}});
+byId('demo').ontoggle=()=>show(byId('demo').open);
+byId('place').onchange=()=>show(true);
+</script></html>

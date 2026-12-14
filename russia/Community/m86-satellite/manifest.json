@@ -1,0 +1,10 @@
+{
+  "dependencies": [],
+  "content_type": "MISC",
+  "title": "M86 Satellite - Widget For VFRMap",
+  "manufacturer": "",
+  "creator": "M86 / Joël Cancela Vaz",
+  "package_version": "1.0.0",
+  "minimum_game_version": "1.19.0",
+  "release_notes": {"neutral":{"LastUpdate":"","OlderHistory":""}}
+}
