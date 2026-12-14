@@ -1,5 +1,7 @@
 package main
 
+import "time"
+
 // Set 1 make codes. Bit 8 represents the E0 prefix, including Num Enter.
 type key uint16
 
@@ -42,6 +44,8 @@ var pad = []binding{
 }
 
 type engine struct {
+	route                              func(key) bool
+	active                             map[key]time.Time
 	paused, heldLayer, heldToggle, tap bool
 	target                             key
 	down                               map[key]key
@@ -72,7 +76,15 @@ func (e *engine) release(src key) {
 		e.emit(dst, true)
 	}
 }
+func (e *engine) repeat(now time.Time) {
+	for k, since := range e.active {
+		if k != 0x2d && now.Sub(since) >= 115*time.Millisecond {
+			e.route(k)
+		}
+	}
+}
 func (e *engine) flush() {
+	clear(e.active)
 	for k := range e.down {
 		e.release(k)
 	}
@@ -120,6 +132,12 @@ func (e *engine) handle(k key, up, modified bool) bool {
 	if e.paused {
 		return false
 	}
+	if _, ok := e.active[k]; ok {
+		if up {
+			delete(e.active, k)
+		}
+		return true
+	}
 	if dst, ok := e.down[k]; ok {
 		if up {
 			e.release(k)
@@ -138,6 +156,13 @@ func (e *engine) handle(k key, up, modified bool) bool {
 	for _, b := range table {
 		if b.src != k {
 			continue
+		}
+		if !e.heldLayer && e.route != nil && e.route(k) {
+			if e.active == nil {
+				e.active = make(map[key]time.Time)
+			}
+			e.active[k] = time.Now()
+			return true
 		}
 		if e.down == nil {
 			e.down = make(map[key]key)

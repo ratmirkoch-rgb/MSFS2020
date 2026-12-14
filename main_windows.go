@@ -6,6 +6,7 @@ import (
 	"runtime"
 	"strings"
 	"syscall"
+	"time"
 	"unsafe"
 )
 
@@ -22,7 +23,7 @@ var (
 	hwnd, hook, activeWindow  uintptr
 	testMode, showPad, inGame bool
 	received                  string
-	controls                  = engine{send: send}
+	controls                  = engine{send: send, route: direct}
 )
 
 func wide(s string) *uint16 { p, _ := syscall.UTF16PtrFromString(s); return p }
@@ -50,11 +51,38 @@ func send(k key, up bool) bool {
 	return n == 1
 }
 
-func isGame(w uintptr) bool {
+var boundWindow uintptr
+var boundPID uint32
+var bindHotkey bool
+
+func processID(w uintptr) uint32 {
 	var pid uint32
 	getPID.Call(w, uintptr(unsafe.Pointer(&pid)))
+	return pid
+}
+func bindCurrent() {
+	w, _, _ := foreground.Call()
+	if w == 0 || w == hwnd {
+		return
+	}
+	pid := processID(w)
+	if w == boundWindow && pid == boundPID {
+		boundWindow, boundPID = 0, 0
+		gameStatus = "Привязка окна снята"
+	} else if pid != 0 {
+		boundWindow, boundPID = w, pid
+		gameStatus = "Окно привязано вручную"
+	}
+	activeWindow = 0
+	syncFocus()
+}
+func isGame(w uintptr) bool {
+	pid := processID(w)
 	if pid == 0 {
 		return false
+	}
+	if (w == boundWindow && pid == boundPID) || pid == sim.pid {
+		return true
 	}
 	h, _, _ := kernel.NewProc("OpenProcess").Call(0x1000, 0, uintptr(pid))
 	if h == 0 {
@@ -78,6 +106,11 @@ func syncFocus() bool {
 		controls.target = 0
 		controls.flush()
 		inGame = w != 0 && w != hwnd && isGame(w)
+		if inGame && !started {
+			started = true
+			sim.status = "Подключение к SimConnect…"
+			go connectLoop()
+		}
 		redraw()
 	}
 	return inGame || (testMode && w == hwnd)
@@ -108,6 +141,9 @@ func keyboard(code int, msg uintptr, ev *event) uintptr {
 			up := ev.Flags&0x80 != 0
 			paused, fault := controls.paused, controls.fault
 			if controls.handle(k, up, !up && modified()) {
+				if inGame && !up && controls.down[k] != 0 {
+					gameStatus = "Клавиатура  •  " + controls.last
+				}
 				if testMode && activeWindow == hwnd && !up && controls.down[k] != 0 {
 					received = "…"
 				}
@@ -146,8 +182,35 @@ func windowProc(w, msg, wp, lp uintptr) uintptr {
 		paint(w)
 	case 0x0014:
 		return 1
+	case 0x0312:
+		if wp == 1 {
+			bindCurrent()
+		}
+		return 0
 	case 0x0113:
-		syncFocus()
+		select {
+		case update := <-updates:
+			if sim.queue != update.queue || sim.pid != update.pid {
+				controls.flush()
+				activeWindow = 0
+			}
+			if sim.status != update.status {
+				redraw()
+			}
+			if update.queue != nil {
+				controls.fault = false
+			}
+			sim = update
+		default:
+		}
+		if boundWindow != 0 && processID(boundWindow) != boundPID {
+			boundWindow, boundPID = 0, 0
+			activeWindow = 0
+		}
+		if syncFocus() && inGame {
+			controls.repeat(time.Now())
+		}
+		return 0
 	case 0x0100, 0x0104:
 		if testMode {
 			scan := key((lp >> 16) & 511)
@@ -173,6 +236,10 @@ func windowProc(w, msg, wp, lp uintptr) uintptr {
 		switch {
 		case y >= 110 && y < 152 && x >= 28 && x < 352:
 			showPad = x >= 186
+		case y >= 110 && y < 152 && x >= 372 && x < 588:
+			controls.flush()
+			keyboardOnly = !keyboardOnly
+			gameStatus = ""
 		case y >= 110 && y < 152 && x >= 606 && x < 792:
 			controls.toggle()
 		case y >= 492 && y < 538 && x >= 45 && x < 225:
@@ -216,7 +283,7 @@ func main() {
 	const style = 0xca0000
 	r := rect{0, 0, width, height}
 	user.NewProc("AdjustWindowRect").Call(uintptr(unsafe.Pointer(&r)), style, 0)
-	hwnd, _, _ = user.NewProc("CreateWindowExW").Call(0, uintptr(unsafe.Pointer(c.name)), uintptr(unsafe.Pointer(wide("M86 Flight   /   MSFS 2020"))), style, 0x80000000, 0x80000000, uintptr(r.right-r.left), uintptr(r.bottom-r.top), 0, 0, h, 0)
+	hwnd, _, _ = user.NewProc("CreateWindowExW").Call(0, uintptr(unsafe.Pointer(c.name)), uintptr(unsafe.Pointer(wide("M86 Flight 2.0   /   MSFS 2020"))), style, 0x80000000, 0x80000000, uintptr(r.right-r.left), uintptr(r.bottom-r.top), 0, 0, h, 0)
 	if hwnd == 0 {
 		alert("Не удалось создать окно")
 		return
@@ -227,7 +294,12 @@ func main() {
 		return
 	}
 	defer user.NewProc("UnhookWindowsHookEx").Call(hook)
-	user.NewProc("SetTimer").Call(hwnd, 1, 60, 0)
+	hot, _, _ := user.NewProc("RegisterHotKey").Call(hwnd, 1, 0x4006, 0x7a)
+	bindHotkey = hot != 0
+	if bindHotkey {
+		defer user.NewProc("UnregisterHotKey").Call(hwnd, 1)
+	}
+	user.NewProc("SetTimer").Call(hwnd, 1, 75, 0)
 	user.NewProc("ShowWindow").Call(hwnd, 1)
 	get := user.NewProc("GetMessageW")
 	dispatch := user.NewProc("DispatchMessageW")

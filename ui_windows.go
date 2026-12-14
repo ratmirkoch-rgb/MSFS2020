@@ -6,7 +6,7 @@ import "unsafe"
 
 const (
 	width  = 820
-	height = 602
+	height = 644
 	base   = 0x0b1423
 	panel  = 0x142236
 	white  = 0xf1f6ff
@@ -77,8 +77,12 @@ func (d canvas) draw() {
 		status, color = "Ошибка ввода", amber
 	case controls.paused:
 		status, color = "Переназначение выключено", amber
-	case inGame:
-		status, color = "Управление активно", mint
+	case keyboardOnly && started:
+		status, color = "Режим клавиатуры", muted
+	case sim.queue != nil:
+		status, color = sim.status, mint
+	case started:
+		status, color = sim.status, amber
 	case testMode && activeWindow == hwnd:
 		status, color = "Проверка клавиш", mint
 	}
@@ -88,6 +92,11 @@ func (d canvas) draw() {
 	d.box(28, 94, 764, 1, blue)
 	d.button(28, 110, 158, 42, "Полёт", !showPad)
 	d.button(186, 110, 166, 42, "NumPad", showPad)
+	mode := "Режим: авто"
+	if keyboardOnly {
+		mode = "Только клавиши"
+	}
+	d.button(372, 110, 216, 42, mode, false)
 	toggle := "Выключить"
 	if controls.paused {
 		toggle = "Включить"
@@ -103,17 +112,34 @@ func (d canvas) draw() {
 		}
 		d.text(542, 425, 249, 40, 15, muted, "Можно добавить Ctrl или Alt", true)
 	} else {
-		d.text(28, 164, 760, 32, 16, muted, "Стандартный профиль MSFS 2020    /    Клавиши указаны по физическому расположению", false)
+		caption := "Клавиатура   /   Прямое управление включится при подключении к SimConnect."
+		connected := sim.queue != nil && !keyboardOnly && !testMode
+		if connected {
+			caption = "SimConnect   /   Команды полёта идут напрямую. Сочетания с Ё работают через клавиатуру."
+		}
+		if keyboardOnly || testMode {
+			caption = "Клавиатура   /   Стандартный профиль MSFS 2020"
+		}
+		d.text(28, 164, 760, 32, 16, muted, caption, false)
 		for i, b := range flight {
 			x, y := 28+i%2*386, 205+i/2*44
 			d.box(x, y, 378, 40, panel)
-			d.button(x+6, y+4, 74, 32, b.from, controls.used(b.dst))
+			d.button(x+6, y+4, 74, 32, b.from, controls.used(b.dst) || !controls.active[b.src].IsZero())
+			if connected {
+				b.to = "Напрямую"
+			}
 			d.text(x+96, y, 174, 40, 17, white, b.label, false)
 			d.text(x+273, y, 101, 40, 15, muted, b.to, true)
 		}
 	}
 	d.box(28, 480, 764, 70, panel)
 	label, hint := "Проверить", "Включите проверку, чтобы испытать клавиши в этом окне."
+	if started {
+		hint = "Окно игры найдено. Нажмите W в кабине и вернитесь сюда."
+	}
+	if gameStatus != "" {
+		hint = gameStatus
+	}
 	if testMode {
 		label, hint = "Завершить", "Нажмите W или Ё + 8. Здесь появится результат."
 		if controls.last != "" {
@@ -128,7 +154,15 @@ func (d canvas) draw() {
 	}
 	d.button(45, 492, 180, 46, label, testMode)
 	d.text(244, 481, 540, 68, 16, white, hint, false)
-	d.text(28, 558, 770, 32, 15, muted, "Ё + пробел в игре — вкл. / выкл.     •     Для обычного ввода отключите переназначение.", false)
+	info := "Игра не найдена? В окне игры нажмите Ctrl + Shift + F11, чтобы привязать его."
+	if boundWindow != 0 {
+		info = "Окно привязано вручную. Для отмены в том же окне нажмите Ctrl + Shift + F11."
+	}
+	if !bindHotkey {
+		info = "Ctrl + Shift + F11 недоступно. Закройте приложение, занявшее сочетание, и перезапустите."
+	}
+	d.text(28, 557, 770, 32, 16, mint, info, false)
+	d.text(28, 594, 770, 32, 15, muted, "Ё + пробел — вкл. / выкл.    •    «Проверить» тестирует только клавиатуру в этом окне.", false)
 }
 func paint(w uintptr) {
 	var ps [10]uint64
