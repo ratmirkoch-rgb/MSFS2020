@@ -98,14 +98,22 @@ func isGame(w uintptr) bool {
 	name := syscall.UTF16ToString(buf[:size])
 	return strings.EqualFold(name[strings.LastIndexByte(name, '\\')+1:], "FlightSimulator.exe")
 }
+func clearInput() {
+	controls.flush()
+	clear(fallback)
+	drive(time.Now())
+}
 func syncFocus() bool {
 	w, _, _ := foreground.Call()
 	if w != activeWindow {
 		activeWindow = w
 		controls.last = ""
 		controls.target = 0
-		controls.flush()
+		clearInput()
 		inGame = w != 0 && w != hwnd && isGame(w)
+		if inGame {
+			testMode = false
+		}
 		if inGame && !started {
 			started = true
 			sim.status = "Подключение к SimConnect…"
@@ -140,7 +148,10 @@ func keyboard(code int, msg uintptr, ev *event) uintptr {
 			}
 			up := ev.Flags&0x80 != 0
 			paused, fault := controls.paused, controls.fault
-			if controls.handle(k, up, !up && modified()) {
+			if !fallback[k] && controls.handle(k, up, !up && modified()) {
+				if inGame {
+					drive(time.Now())
+				}
 				if inGame && !up && controls.down[k] != 0 {
 					gameStatus = "Клавиатура  •  " + controls.last
 				}
@@ -191,7 +202,10 @@ func windowProc(w, msg, wp, lp uintptr) uintptr {
 		select {
 		case update := <-updates:
 			if sim.queue != update.queue || sim.pid != update.pid {
-				controls.flush()
+				display = feedback{}
+				driver = axisDriver{}
+				gameStatus = ""
+				clearInput()
 				activeWindow = 0
 			}
 			if sim.status != update.status {
@@ -207,8 +221,19 @@ func windowProc(w, msg, wp, lp uintptr) uintptr {
 			boundWindow, boundPID = 0, 0
 			activeWindow = 0
 		}
+		for len(sim.samples) > 0 {
+			s := <-sim.samples
+			prev := display
+			display.read(s)
+			if prev.peak != display.peak || prev.latest.autopilot != s.autopilot || prev.latest.at.IsZero() || display.count == 2 {
+				redraw()
+			}
+		}
 		if syncFocus() && inGame {
-			controls.repeat(time.Now())
+			pollGame()
+			now := time.Now()
+			controls.repeat(now)
+			drive(now)
 		}
 		return 0
 	case 0x0100, 0x0104:
@@ -237,13 +262,14 @@ func windowProc(w, msg, wp, lp uintptr) uintptr {
 		case y >= 110 && y < 152 && x >= 28 && x < 352:
 			showPad = x >= 186
 		case y >= 110 && y < 152 && x >= 372 && x < 588:
-			controls.flush()
+			clearInput()
 			keyboardOnly = !keyboardOnly
 			gameStatus = ""
 		case y >= 110 && y < 152 && x >= 606 && x < 792:
+			clearInput()
 			controls.toggle()
 		case y >= 492 && y < 538 && x >= 45 && x < 225:
-			controls.flush()
+			clearInput()
 			testMode = !testMode
 			controls.last = ""
 			controls.target = 0
@@ -255,7 +281,7 @@ func windowProc(w, msg, wp, lp uintptr) uintptr {
 		redraw()
 		return 0
 	case 2:
-		controls.flush()
+		clearInput()
 		user.NewProc("PostQuitMessage").Call(0)
 		return 0
 	}
@@ -283,7 +309,7 @@ func main() {
 	const style = 0xca0000
 	r := rect{0, 0, width, height}
 	user.NewProc("AdjustWindowRect").Call(uintptr(unsafe.Pointer(&r)), style, 0)
-	hwnd, _, _ = user.NewProc("CreateWindowExW").Call(0, uintptr(unsafe.Pointer(c.name)), uintptr(unsafe.Pointer(wide("M86 Flight 2.0   /   MSFS 2020"))), style, 0x80000000, 0x80000000, uintptr(r.right-r.left), uintptr(r.bottom-r.top), 0, 0, h, 0)
+	hwnd, _, _ = user.NewProc("CreateWindowExW").Call(0, uintptr(unsafe.Pointer(c.name)), uintptr(unsafe.Pointer(wide("M86 Flight 2.1   /   MSFS 2020"))), style, 0x80000000, 0x80000000, uintptr(r.right-r.left), uintptr(r.bottom-r.top), 0, 0, h, 0)
 	if hwnd == 0 {
 		alert("Не удалось создать окно")
 		return
@@ -299,7 +325,7 @@ func main() {
 	if bindHotkey {
 		defer user.NewProc("UnregisterHotKey").Call(hwnd, 1)
 	}
-	user.NewProc("SetTimer").Call(hwnd, 1, 75, 0)
+	user.NewProc("SetTimer").Call(hwnd, 1, 20, 0)
 	user.NewProc("ShowWindow").Call(hwnd, 1)
 	get := user.NewProc("GetMessageW")
 	dispatch := user.NewProc("DispatchMessageW")

@@ -78,8 +78,9 @@ func (e *engine) release(src key) {
 }
 func (e *engine) repeat(now time.Time) {
 	for k, since := range e.active {
-		if k != 0x2d && now.Sub(since) >= 115*time.Millisecond {
+		if eventID(k) > 6 && k != 0x2d && now.Sub(since) >= 115*time.Millisecond {
 			e.route(k)
+			e.active[k] = now.Add(-45 * time.Millisecond)
 		}
 	}
 }

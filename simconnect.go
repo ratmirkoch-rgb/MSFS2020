@@ -37,17 +37,20 @@ type transport interface {
 	SetWriteDeadline(time.Time) error
 }
 type command struct {
-	id uint32
-	at time.Time
+	id    uint32
+	at    time.Time
+	value int32
 }
 type link struct {
-	queue  chan command
-	status string
-	pid    uint32
+	queue   chan command
+	status  string
+	pid     uint32
+	samples chan sample
 }
 type client struct {
-	conn   transport
-	serial uint32
+	conn          transport
+	serial        uint32
+	firstObserver uint32
 }
 
 var little = binary.LittleEndian
@@ -87,6 +90,11 @@ func (c *client) read() (uint32, []byte, error) {
 	switch kind {
 	case 1:
 		if len(data) >= 12 {
+			// An unsupported optional telemetry field must not disable input.
+			packet := little.Uint32(data[4:])
+			if c.firstObserver != 0 && packet >= c.firstObserver && packet <= c.firstObserver+uint32(len(inputs)) {
+				return 0, nil, nil
+			}
 			return 0, nil, fmt.Errorf("SimConnect #%d, пакет %d", little.Uint32(data), little.Uint32(data[4:]))
 		}
 		return 0, nil, errors.New("SimConnect exception")
@@ -126,6 +134,11 @@ func (c *client) handshake() error {
 			return err
 		}
 	}
+	for i, axis := range axes {
+		if err := c.write(4, named(uint32(len(events)+1+i), axis.event)); err != nil {
+			return err
+		}
+	}
 	// Wait for a reply sent after the event registrations, so asynchronous
 	// registration errors cannot be mistaken for a successful connection.
 	if err := c.write(0x35, named(1, "Sim")); err != nil {
@@ -141,10 +154,11 @@ func (c *client) handshake() error {
 		}
 	}
 }
-func (c *client) transmit(id uint32) error {
+func (c *client) transmit(id uint32, value int32) error {
 	// USER object, zero event data, HIGHEST priority, GROUPID_IS_PRIORITY.
 	data := make([]byte, 20)
 	little.PutUint32(data[4:], id)
+	little.PutUint32(data[8:], uint32(value))
 	little.PutUint32(data[12:], 1)
 	little.PutUint32(data[16:], 16)
 	return c.write(5, data)
@@ -156,12 +170,25 @@ func runSession(conn transport, pid uint32, updates chan<- link) error {
 	if err := c.handshake(); err != nil {
 		return err
 	}
-	commands := make(chan command, 16)
-	updates <- link{commands, "SimConnect подключён", pid}
+	if err := c.observe(); err != nil {
+		return err
+	}
+	samples := make(chan sample, 32)
+	commands := make(chan command, 32)
+	updates <- link{commands, "SimConnect подключён", pid, samples}
 	ended := make(chan error, 1)
 	go func() {
 		for {
-			if _, _, err := c.read(); err != nil {
+			kind, data, err := c.read()
+			if kind == 8 {
+				if s, ok := parseSample(data); ok {
+					select {
+					case samples <- s:
+					default:
+					}
+				}
+			}
+			if err != nil {
 				ended <- err
 				return
 			}
@@ -173,8 +200,8 @@ func runSession(conn transport, pid uint32, updates chan<- link) error {
 			return err
 		case cmd := <-commands:
 			// Do not replay stale input if the simulator stalled.
-			if time.Since(cmd.at) < 180*time.Millisecond {
-				if err := c.transmit(cmd.id); err != nil {
+			if time.Since(cmd.at) < 180*time.Millisecond || (cmd.id > uint32(len(events)) && cmd.value == 0) {
+				if err := c.transmit(cmd.id, cmd.value); err != nil {
 					return err
 				}
 			}

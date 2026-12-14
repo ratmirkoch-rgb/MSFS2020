@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"io"
+	"math"
 	"net"
 	"slices"
 	"testing"
@@ -34,7 +35,7 @@ func TestDirectRouting(t *testing.T) {
 	e.handle(9, false, false)
 	e.flush()
 	e.repeat(time.Now().Add(time.Second))
-	if !slices.Equal(routed, []key{0x11, 0x11}) || !slices.Equal(*log, []stroke{{72, false}, {72, true}}) {
+	if !slices.Equal(routed, []key{0x11}) || !slices.Equal(*log, []stroke{{72, false}, {72, true}}) {
 		t.Fatal(routed, *log)
 	}
 	if e.handle(0x11, false, true) {
@@ -82,7 +83,7 @@ func TestSession(t *testing.T) {
 		t.Fatal("bad protocol")
 	}
 	reply(2, 308)
-	names := []string{"ELEV_DOWN", "ELEV_UP", "AILERONS_LEFT", "AILERONS_RIGHT", "RUDDER_LEFT", "RUDDER_RIGHT", "CENTER_AILER_RUDDER", "BRAKES", "THROTTLE_INCR", "THROTTLE_DECR", "ELEV_TRIM_DN", "ELEV_TRIM_UP"}
+	names := []string{"ELEV_DOWN", "ELEV_UP", "AILERONS_LEFT", "AILERONS_RIGHT", "RUDDER_LEFT", "RUDDER_RIGHT", "CENTER_AILER_RUDDER", "BRAKES", "THROTTLE_INCR", "THROTTLE_DECR", "ELEV_TRIM_DN", "ELEV_TRIM_UP", "ELEVATOR_SET", "AILERON_SET", "RUDDER_SET"}
 	for i, name := range names {
 		b := read(4, 276)
 		if little.Uint32(b) != uint32(i+1) || string(bytes.TrimRight(b[4:], "\x00")) != name {
@@ -94,6 +95,16 @@ func TestSession(t *testing.T) {
 		t.Fatal("connected before reply")
 	}
 	reply(15, 284)
+	for _, v := range inputs {
+		definition := read(0xc, 544)
+		if string(bytes.TrimRight(definition[4:260], "\x00")) != v.name || little.Uint32(definition[516:]) != 4 {
+			t.Fatal("bad telemetry definition")
+		}
+	}
+	req := read(0xe, 48)
+	if little.Uint32(req[12:]) != 3 || little.Uint32(req[4:]) != 100 {
+		t.Fatal("bad subscription")
+	}
 	var l link
 	select {
 	case l = <-updates:
@@ -103,13 +114,40 @@ func TestSession(t *testing.T) {
 	if l.pid != 23 || l.queue == nil {
 		t.Fatal(l)
 	}
-	l.queue <- command{4, time.Now().Add(-time.Minute)}
+	l.queue <- command{id: 4, at: time.Now().Add(-time.Minute)}
 	for i, b := range flight {
-		l.queue <- command{eventID(b.src), time.Now()}
+		l.queue <- command{id: eventID(b.src), at: time.Now()}
 		tx := read(5, 36)
 		if !bytes.Equal(tx, []byte{0, 0, 0, 0, byte(i + 1), 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 16, 0, 0, 0}) {
 			t.Fatal("transmit", tx)
 		}
+	}
+	l.queue <- command{id: 14, value: -16383, at: time.Now()}
+	tx := read(5, 36)
+	if int32(little.Uint32(tx[8:])) != -16383 || little.Uint32(tx[4:]) != 14 {
+		t.Fatal("negative axis")
+	}
+	l.queue <- command{id: 14, value: 0, at: time.Now().Add(-time.Minute)}
+	if little.Uint32(read(5, 36)[8:]) != 0 {
+		t.Fatal("lost neutral")
+	}
+	frame := make([]byte, 80)
+	little.PutUint32(frame, 80)
+	little.PutUint32(frame[8:], 8)
+	little.PutUint32(frame[12:], 100)
+	little.PutUint32(frame[20:], 100)
+	little.PutUint32(frame[36:], 5)
+	little.PutUint64(frame[48:], math.Float64bits(-.75))
+	if _, err := server.Write(frame); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case sample := <-l.samples:
+		if sample.pos[1] != -.75 {
+			t.Fatal(sample)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("no telemetry")
 	}
 	reply(3, 12)
 	select {

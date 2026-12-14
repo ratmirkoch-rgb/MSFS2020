@@ -17,6 +17,45 @@ var updates = make(chan link, 4)
 var sim link
 var started, keyboardOnly bool
 var gameStatus string
+var display feedback
+var driver axisDriver
+var fallback = make(backupInput)
+
+func drive(now time.Time) {
+	if sim.queue == nil {
+		return
+	}
+	driver.update(controls.active, now, func(i int, value int32) bool {
+		select {
+		case sim.queue <- command{id: uint32(len(events) + 1 + i), at: now, value: value}:
+			if value != 0 {
+				display.start(i, now)
+			}
+			return true
+		default:
+			gameStatus = "Очередь SimConnect заполнена"
+			return false
+		}
+	})
+}
+
+func pollGame() {
+	if keyboardOnly || sim.queue == nil || controls.paused {
+		return
+	}
+	layout, _, _ := getLayout.Call(0)
+	fallback.scan(&controls, func(k key) bool {
+		vk, _, _ := mapKey.Call(uintptr(k), 1, layout)
+		if vk == 0 {
+			return false
+		}
+		state, _, _ := keyState.Call(vk)
+		return state&0x8000 != 0
+	}, modified())
+}
+
+var mapKey = user.NewProc("MapVirtualKeyExW")
+var getLayout = user.NewProc("GetKeyboardLayout")
 
 func localPort() int {
 	var h syscall.Handle
@@ -83,8 +122,12 @@ func direct(k key) bool {
 	if id == 0 || keyboardOnly || !inGame || sim.queue == nil {
 		return false
 	}
+	if id <= 6 {
+		gameStatus = "SimConnect  •  " + axes[(id-1)/2].event
+		return true
+	}
 	select {
-	case sim.queue <- command{id, time.Now()}:
+	case sim.queue <- command{id: id, at: time.Now()}:
 		gameStatus = "SimConnect  •  " + events[id-1].name
 	default:
 		gameStatus = "Очередь SimConnect заполнена"

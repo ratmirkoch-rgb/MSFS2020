@@ -120,6 +120,9 @@ func (d canvas) draw() {
 		if keyboardOnly || testMode {
 			caption = "Клавиатура   /   Стандартный профиль MSFS 2020"
 		}
+		if connected && display.latest.autopilot {
+			caption = "MSFS сообщает, что включён автопилот. Для проверки ручного управления отключите его."
+		}
 		d.text(28, 164, 760, 32, 16, muted, caption, false)
 		for i, b := range flight {
 			x, y := 28+i%2*386, 205+i/2*44
@@ -153,7 +156,12 @@ func (d canvas) draw() {
 		hint = "Ввод заблокирован. Проверьте права запуска игры."
 	}
 	d.button(45, 492, 180, 46, label, testMode)
-	d.text(244, 481, 540, 68, 16, white, hint, false)
+	if !testMode && sim.queue != nil && !keyboardOnly && !controls.paused {
+		d.text(244, 484, 540, 31, 16, white, hint, false)
+		d.text(244, 514, 540, 31, 16, mint, display.label(), false)
+	} else {
+		d.text(244, 481, 540, 68, 16, white, hint, false)
+	}
 	info := "Игра не найдена? В окне игры нажмите Ctrl + Shift + F11, чтобы привязать его."
 	if boundWindow != 0 {
 		info = "Окно привязано вручную. Для отмены в том же окне нажмите Ctrl + Shift + F11."
