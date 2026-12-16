@@ -1831,6 +1831,12 @@
 				<KEY Information="g">71</KEY>
 			</Primary>
 		</Action>
+		<Action ActionName="KEY_GEAR_UP" Flag="2">
+			<Primary>
+				<KEY Information="Alt">164</KEY>
+				<KEY Information="g">71</KEY>
+			</Primary>
+		</Action>
 		<Action ActionName="KEY_HEADING_BUG_DEC" Flag="2">
 			<Primary>
 				<KEY Information="Ctrl">162</KEY>

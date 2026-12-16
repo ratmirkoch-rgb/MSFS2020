@@ -42,30 +42,27 @@ func attr(tag xml.StartElement, name string) string {
 	}
 	return ""
 }
-func keys(keys []key) string {
-	var result strings.Builder
-	for _, k := range keys {
-		fmt.Fprintf(&result, "\n\t\t\t\t<KEY Information=\"%s\">%d</KEY>", k.Info, k.VK)
-	}
-	return result.String() + "\n\t\t\t"
+
+//go:embed M86.inputprofile
+var template []byte
+
+// Offsets let the repair keep unknown actions, the original keyboard identity,
+// version and other profile metadata byte-for-byte.
+type node struct {
+	name                        string
+	start, inside, closing, end int
+	children                    []*node
+	byName                      map[string]*node
 }
 
-type edit struct {
-	start, end int
-	text       string
-}
-
-// Each MSFS profile is a sequence of XML elements without an outer root.
-// Patch only the contents of Primary to preserve unknown settings and flags.
-func patch(src []byte) ([]byte, int, error) {
+func parseKeyboard(src []byte) (*node, error) {
 	if !utf8.Valid(src) || bytes.IndexByte(src, 0) >= 0 {
-		return nil, 0, unsupported
+		return nil, unsupported
 	}
 	d := xml.NewDecoder(bytes.NewReader(src))
-	var ctx, action string
-	var changes []edit
-	device, profile, version, planeEnd, primary, depth := 0, 0, 0, 0, 0, 0
-	seen := map[string]bool{}
+	stack := []*node{{}}
+	var device *node
+	var version, profile bool
 	for {
 		offset := int(d.InputOffset())
 		token, err := d.Token()
@@ -73,90 +70,149 @@ func patch(src []byte) ([]byte, int, error) {
 			break
 		}
 		if err != nil {
-			return nil, 0, unsupported
+			return nil, unsupported
 		}
+		depth := len(stack) - 1
+		parent := stack[depth]
 		switch tag := token.(type) {
 		case xml.Directive:
-			return nil, 0, unsupported
+			return nil, unsupported
 		case xml.StartElement:
-			switch tag.Name.Local {
+			if depth > 32 {
+				return nil, unsupported
+			}
+			name := tag.Name.Local
+			switch name {
 			case "Version":
-				if depth != 0 || attr(tag, "Num") == "" {
-					return nil, 0, unsupported
+				if depth != 0 || version || attr(tag, "Num") == "" {
+					return nil, unsupported
 				}
-				version++
+				version = true
 			case "FriendlyName":
-				var name string
-				if depth != 0 || d.DecodeElement(&name, &tag) != nil || !strings.EqualFold(strings.TrimSpace(name), "M86") {
-					return nil, 0, unsupported
+				var value string
+				if depth != 0 || profile || d.DecodeElement(&value, &tag) != nil || !strings.EqualFold(strings.TrimSpace(value), "M86") {
+					return nil, unsupported
 				}
-				profile++
+				profile = true
 				continue
 			case "Device":
-				if depth != 0 || !strings.EqualFold(attr(tag, "DeviceName"), "Keyboard") {
-					return nil, 0, unsupported
+				if depth != 0 || device != nil || !strings.EqualFold(attr(tag, "DeviceName"), "Keyboard") {
+					return nil, unsupported
 				}
-				device++
 			case "Context":
-				if depth != 1 || device != 1 {
-					return nil, 0, unsupported
+				if depth != 1 || parent != device {
+					return nil, unsupported
 				}
-				ctx = attr(tag, "ContextName")
+				name = attr(tag, "ContextName")
 			case "Action":
-				if depth != 2 || ctx == "" {
-					return nil, 0, unsupported
+				if depth != 2 || stack[1] != device {
+					return nil, unsupported
 				}
-				action = ctx + "/" + attr(tag, "ActionName")
-			case "Primary":
-				if depth != 3 || action == "" || seen[action] {
-					return nil, 0, unsupported
+				name = attr(tag, "ActionName")
+			case "Primary", "Secondary":
+				if depth != 3 || stack[1] != device {
+					return nil, unsupported
 				}
-				seen[action] = true
-				primary = int(d.InputOffset())
+			default:
+				name = ""
 			}
-			depth++
+			child := &node{name: name, start: offset, inside: int(d.InputOffset())}
+			if tag.Name.Local == "Device" {
+				device = child
+			}
+			if name != "" {
+				if parent.byName == nil {
+					parent.byName = make(map[string]*node)
+				}
+				if parent.byName[name] != nil {
+					return nil, unsupported
+				}
+				parent.byName[name] = child
+				parent.children = append(parent.children, child)
+			} else if tag.Name.Local == "Context" || tag.Name.Local == "Action" {
+				return nil, unsupported
+			}
+			stack = append(stack, child)
 		case xml.EndElement:
-			depth--
-			switch tag.Name.Local {
-			case "Primary":
-				if primary <= 0 || primary > offset {
-					return nil, 0, unsupported
-				}
-				if v, ok := bindings[action]; ok {
-					text := keys(v)
-					if bytes.Contains(src, []byte("\r\n")) {
-						text = strings.ReplaceAll(text, "\n", "\r\n")
-					}
-					if string(src[primary:offset]) != text {
-						changes = append(changes, edit{primary, offset, text})
-					}
-				}
-				primary = 0
-			case "Action":
-				action = ""
-			case "Context":
-				if ctx == "PLANE" {
-					planeEnd = offset
-				}
-				ctx = ""
+			if depth == 0 {
+				return nil, unsupported
 			}
+			parent.closing = offset
+			parent.end = int(d.InputOffset())
+			stack = stack[:depth]
 		}
 	}
-	if profile != 1 || version != 1 || device != 1 || planeEnd == 0 || depth != 0 || len(seen) < 30 {
-		return nil, 0, unsupported
+	if len(stack) != 1 || !version || !profile || device == nil {
+		return nil, unsupported
 	}
-	// Some saved profiles omit unassigned controls. Supply only the basic
-	// flight bindings in that case, without replacing the user's other actions.
-	for _, name := range []string{"KEY_AILERON_LEFT", "KEY_AILERON_RIGHT", "KEY_ELEV_DOWN", "KEY_ELEV_UP", "KEY_RUDDER_LEFT", "KEY_RUDDER_RIGHT", "KEY_CENTER_AILER_RUDDER", "KEY_BRAKES", "KEY_PARKING_BRAKES", "KEY_ELEV_TRIM_DN", "KEY_ELEV_TRIM_UP", "KEY_AILERON_TRIM_LEFT", "KEY_AILERON_TRIM_RIGHT", "KEY_RUDDER_TRIM_LEFT", "KEY_RUDDER_TRIM_RIGHT"} {
-		id := "PLANE/" + name
-		if !seen[id] {
-			if bytes.Contains(src, []byte(`ActionName="`+name+`"`)) {
-				return nil, 0, unsupported
+	return device, nil
+}
+
+type edit struct {
+	start, end int
+	text       string
+}
+
+// Recursively merge Device -> Context -> Action -> Primary/Secondary.
+// A missing context is copied in full, even for profiles saved with no keys.
+func patch(src []byte) ([]byte, int, error) {
+	dest, err := parseKeyboard(src)
+	if err != nil {
+		return nil, 0, err
+	}
+	defaults, err := parseKeyboard(template)
+	if err != nil {
+		return nil, 0, err
+	}
+	nl := "\n"
+	if bytes.Contains(src, []byte("\r\n")) {
+		nl = "\r\n"
+	}
+	raw := func(n *node) string { return strings.ReplaceAll(string(template[n.start:n.end]), "\n", nl) }
+	var changes []edit
+	var merge func(*node, *node, int, string)
+	merge = func(dst, ref *node, depth int, context string) {
+		var missing []string
+		for _, entry := range ref.children {
+			current := dst.byName[entry.name]
+			if current == nil {
+				missing = append(missing, raw(entry))
+				continue
 			}
-			text := "\t<Action ActionName=\"" + name + "\" Flag=\"2\">\n\t\t\t<Primary>" + keys(bindings[id]) + "</Primary>\n\t\t</Action>\n\t"
-			changes = append(changes, edit{planeEnd, planeEnd, text})
+			if depth < 2 {
+				next := context
+				if depth == 0 {
+					next = entry.name
+				}
+				merge(current, entry, depth+1, next)
+				continue
+			}
+			// Preserve populated custom slots outside the M86 overrides.
+			_, override := bindings[context+"/"+dst.name]
+			existing := src[current.start:current.end]
+			if (entry.name == "Primary" && override) || !bytes.Contains(existing, []byte("<KEY")) {
+				if text := raw(entry); string(existing) != text {
+					changes = append(changes, edit{current.start, current.end, text})
+				}
+			}
+		}
+		if len(missing) == 0 {
+			return
+		}
+		indent := strings.Repeat("\t", depth)
+		sep := nl + indent + "\t"
+		body := strings.Join(missing, sep)
+		if dst.closing == dst.end { // self-closing Device, Context or Action
+			endTag := [...]string{"Device", "Context", "Action"}[depth]
+			changes = append(changes, edit{dst.inside - 2, dst.end, ">" + sep + body + nl + indent + "</" + endTag + ">"})
+		} else if depth == 2 && dst.byName["Primary"] == nil && dst.byName["Secondary"] != nil {
+			before := dst.byName["Secondary"].start
+			changes = append(changes, edit{before, before, body + sep})
+		} else {
+			changes = append(changes, edit{dst.closing, dst.closing, "\t" + body + nl + indent})
 		}
 	}
+	merge(dest, defaults, 0, "")
 	sort.SliceStable(changes, func(i, j int) bool { return changes[i].start < changes[j].start })
 	var out bytes.Buffer
 	last := 0
@@ -174,7 +230,7 @@ func patch(src []byte) ([]byte, int, error) {
 
 func readProfile(path string) ([]byte, error) {
 	stat, err := os.Lstat(path)
-	if err != nil || !stat.Mode().IsRegular() || stat.Size() < 1024 || stat.Size() > 4<<20 || !strings.HasPrefix(strings.ToLower(filepath.Base(path)), "inputprofile_") {
+	if err != nil || !stat.Mode().IsRegular() || stat.Size() < 64 || stat.Size() > 4<<20 || !strings.HasPrefix(strings.ToLower(filepath.Base(path)), "inputprofile_") {
 		return nil, unsupported
 	}
 	return os.ReadFile(path)

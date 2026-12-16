@@ -325,6 +325,7 @@ PLANE;KEY_FUEL_SELECTOR_ALL;Primary;Alt + w;
 PLANE;KEY_FUEL_SELECTOR_OFF;Primary;Ctrl + Alt + w;
 PLANE;KEY_GEAR_DOWN;Primary;Ctrl + g;
 PLANE;KEY_GEAR_TOGGLE;Primary;g;
+PLANE;KEY_GEAR_UP;Primary;Alt + g;да
 PLANE;KEY_HEADING_BUG_DEC;Primary;Ctrl + Delete;
 PLANE;KEY_HEADING_BUG_INC;Primary;Ctrl + Insert;
 PLANE;KEY_HEADING_BUG_SELECT;Primary;Shift + Ctrl + h;
